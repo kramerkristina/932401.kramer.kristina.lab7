@@ -42,12 +42,57 @@ API:
 | POST | `/api/comments` | создать комментарий | 201 / 400 |
 | DELETE | `/api/comments/:id` | удалить комментарий | 200 / 400 / 404 |
 
-## Запуск
+
+## Запуск и проверка
+
+### 1. Установка зависимостей и запуск сервера
+
+Выполнить в терминале из корневой папки проекта:
 
 ```bash
 npm install
 node server.js
 ```
+
+После запуска автоматически создастся файл базы данных `comments.db` с таблицей `comments`, а сервер станет доступен по адресу `http://localhost:3000`.
+
+### 2. Проверка работы API
+
+Во втором окне терминала (Git Bash) или в браузере можно проверить все реализованные сценарии:
+
+* **Создание комментариев (`POST /api/comments` → `201 Created`):**
+  ```bash
+  curl -i -X POST http://localhost:3000/api/comments \
+    -H "Content-Type: application/json" \
+    -d '{"post_id": 5, "author": "Kristina", "content": "First comment on post 5"}'
+
+  curl -i -X POST http://localhost:3000/api/comments \
+    -H "Content-Type: application/json" \
+    -d '{"post_id": 999, "author": "Guest", "content": "Comment for non-existent post"}'
+  ```
+
+* **Проверка валидации пустого текста (`POST /api/comments` → `400 Bad Request`):**
+  ```bash
+  curl -i -X POST http://localhost:3000/api/comments \
+    -H "Content-Type: application/json" \
+    -d '{"post_id": 5, "author": "Kristina", "content": "   "}'
+  ```
+
+* **Получение списка и фильтрация по посту (`GET /api/comments` → `200 OK`):**
+  Открыть адреса в браузере (`http://localhost:3000/api/comments` и `http://localhost:3000/api/comments?post_id=5`) или выполнить в терминале:
+  ```bash
+  # Все комментарии (сортировка от новых к старым)
+  curl -i http://localhost:3000/api/comments
+
+  # Только комментарии к посту с post_id=5
+  curl -i "http://localhost:3000/api/comments?post_id=5"
+  ```
+
+* **Удаление комментария (`DELETE /api/comments/:id` → `200 OK` / `404 Not Found`):**
+  ```bash
+  curl -i -X DELETE http://localhost:3000/api/comments/1
+  ```
+
 
 ## Что получилось
 
